@@ -17,13 +17,19 @@ Allow: /
 User-agent: GPTBot
 Allow: /
 
+User-agent: ChatGPT-User
+Allow: /
+
 User-agent: PerplexityBot
 Allow: /
 
 User-agent: ClaudeBot
 Allow: /
 
+User-agent: Anthropic-AI
+Allow: /
+
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: /sitemap.xml
+Sitemap: https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/sitemap.xml
