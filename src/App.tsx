@@ -4,11 +4,11 @@ import { LandingPage } from './components/LandingPage';
 import { SidebarNav, NAV_GROUPS, type AppSectionId } from './components/SidebarNav';
 import { TopAppBar } from './components/TopAppBar';
 import { CommandModal, type QuickActionPayload } from './components/CommandModal';
+import { AmbientBackdropCanvas } from './components/VisualGraphics';
 import type { CalendarFilterTab } from './components/SnanCalendar';
 import type { StayTag } from './components/AccommodationGuide';
 import type { ToolTab } from './components/PlanningToolkit';
 
-// Route/view-level lazy splitting for snappy initial landing render
 const HeroSection = lazy(() =>
   import('./components/HeroSection').then((m) => ({ default: m.HeroSection }))
 );
@@ -24,18 +24,8 @@ const AccommodationGuide = lazy(() =>
 const PlanningToolkit = lazy(() =>
   import('./components/PlanningToolkit').then((m) => ({ default: m.PlanningToolkit }))
 );
-const GuideSafetyPujas = lazy(() =>
-  import('./components/GuideSafetyPujas').then((m) => ({ default: m.GuideSafetyPujas }))
-);
 
-const ORDERED_SECTIONS: AppSectionId[] = [
-  'overview',
-  'calendar',
-  'atlas',
-  'stay',
-  'tools',
-  'safety',
-];
+const ORDERED_SECTIONS: AppSectionId[] = ['overview', 'calendar', 'atlas', 'stay', 'tools'];
 
 function getInitialRoute(): 'landing' | 'planner' {
   if (typeof window === 'undefined') return 'landing';
@@ -57,7 +47,6 @@ export default function App({ initialRoute }: AppProps) {
   const [calendarFilter, setCalendarFilter] = useState<CalendarFilterTab | undefined>(undefined);
   const [stayFilter, setStayFilter] = useState<StayTag | undefined>(undefined);
 
-  // Sync browser back/forward history
   useEffect(() => {
     function onPopState() {
       setRoute(window.location.pathname.startsWith('/planner') ? 'planner' : 'landing');
@@ -66,7 +55,6 @@ export default function App({ initialRoute }: AppProps) {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Global Cmd+K / Ctrl+K shortcut
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
@@ -105,10 +93,6 @@ export default function App({ initialRoute }: AppProps) {
     navigateRoute('planner');
   }
 
-  function handleQuickAction(payload: QuickActionPayload) {
-    enterPlanner(payload);
-  }
-
   const allNavItems = NAV_GROUPS.flatMap((g) => g.items);
   const currentIndex = ORDERED_SECTIONS.indexOf(activeSection);
   const prevItem = currentIndex > 0 ? allNavItems[currentIndex - 1] : null;
@@ -116,20 +100,8 @@ export default function App({ initialRoute }: AppProps) {
     currentIndex < ORDERED_SECTIONS.length - 1 ? allNavItems[currentIndex + 1] : null;
 
   return (
-    <div className="relative min-h-screen bg-[#F3EDE2] text-[#1C1917] overflow-x-clip">
-      {/* Warm Atmospheric Ambient Canvas behind Frosted Glass Layers */}
-      <div className="fixed inset-0 -z-10 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div className="absolute -top-32 -left-24 w-[44rem] h-[44rem] rounded-full bg-[#14535C]/14 blur-3xl" />
-        <div className="absolute top-1/4 -right-24 w-[42rem] h-[42rem] rounded-full bg-[#B84315]/14 blur-3xl" />
-        <div className="absolute -bottom-32 left-1/3 w-[38rem] h-[38rem] rounded-full bg-[#A17523]/14 blur-3xl" />
-        <div
-          className="absolute inset-0 opacity-[0.22]"
-          style={{
-            backgroundImage: 'radial-gradient(rgba(28,25,23,0.12) 1px, transparent 1px)',
-            backgroundSize: '24px 24px',
-          }}
-        />
-      </div>
+    <div className="relative min-h-screen bg-[#EFE8DC] text-[#1C1917] overflow-x-clip">
+      <AmbientBackdropCanvas />
 
       {route === 'landing' ? (
         <LandingPage
@@ -163,12 +135,12 @@ export default function App({ initialRoute }: AppProps) {
             <main
               id="main-content"
               tabIndex={-1}
-              className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8"
+              className="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8"
             >
               <Suspense
                 fallback={
                   <div className="glass-panel rounded-2xl p-8 text-sm text-[#57534E]">
-                    Loading planning module...
+                    Loading view...
                   </div>
                 }
               >
@@ -177,10 +149,9 @@ export default function App({ initialRoute }: AppProps) {
                 {activeSection === 'atlas' && <DualSiteAtlas externalMode={atlasMode} />}
                 {activeSection === 'stay' && <AccommodationGuide externalFilter={stayFilter} />}
                 {activeSection === 'tools' && <PlanningToolkit externalTab={toolTab} />}
-                {activeSection === 'safety' && <GuideSafetyPujas />}
               </Suspense>
 
-              <div className="glass-panel rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 no-print">
+              <div className="glass-panel rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 no-print">
                 {prevItem ? (
                   <button
                     type="button"
@@ -188,17 +159,11 @@ export default function App({ initialRoute }: AppProps) {
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl glass-panel-soft hover:bg-white text-xs sm:text-sm font-semibold text-[#1C1917] transition-colors"
                   >
                     <ArrowLeft className="w-4 h-4 text-[#57534E]" aria-hidden="true" />
-                    <span>
-                      {prevItem.step}: {prevItem.label}
-                    </span>
+                    <span>{prevItem.label}</span>
                   </button>
                 ) : (
                   <span className="text-xs text-[#57534E]">
-                    Tip: Press{' '}
-                    <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFD4C3] font-bold">
-                      ⌘K
-                    </kbd>{' '}
-                    anytime to jump directly.
+                    Press <kbd className="px-1.5 py-0.5 rounded bg-white border border-[#DFD4C3] font-bold">⌘K</kbd> to jump anywhere.
                   </span>
                 )}
 
@@ -208,9 +173,7 @@ export default function App({ initialRoute }: AppProps) {
                     onClick={() => navigateSection(nextItem.id)}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#1C1917] hover:bg-[#292524] text-white text-xs sm:text-sm font-semibold transition-colors ml-auto"
                   >
-                    <span>
-                      Next · {nextItem.step}: {nextItem.label}
-                    </span>
+                    <span>Next: {nextItem.label}</span>
                     <ArrowRight className="w-4 h-4 text-[#F2C57C]" aria-hidden="true" />
                   </button>
                 )}
@@ -223,7 +186,7 @@ export default function App({ initialRoute }: AppProps) {
       <CommandModal
         open={commandOpen}
         onClose={() => setCommandOpen(false)}
-        onExecute={handleQuickAction}
+        onExecute={enterPlanner}
       />
     </div>
   );

@@ -9,9 +9,7 @@ import {
   BedDouble,
   Calculator,
   IdCard,
-  ShieldAlert,
-  CheckSquare,
-  Navigation,
+  ShieldCheck,
 } from 'lucide-react';
 import type { AppSectionId } from './SidebarNav';
 import type { ToolTab } from './PlanningToolkit';
@@ -26,7 +24,7 @@ export interface QuickActionPayload {
 
 interface QuickActionItem {
   id: string;
-  group: 'Order of Operations' | 'Interactive Tools' | 'Instant Lookups';
+  group: 'Core Services' | 'Planning Tools';
   title: string;
   subtitle: string;
   keywords: string;
@@ -37,53 +35,44 @@ interface QuickActionItem {
 const QUICK_ACTIONS: QuickActionItem[] = [
   {
     id: 'go-overview',
-    group: 'Order of Operations',
-    title: 'Step 1 · Overview & Live Snan Countdown',
-    subtitle: 'Dual Kumbh basics, live timer & pilgrim-type advisor',
-    keywords: 'home overview countdown ramkund kushavarta start',
+    group: 'Core Services',
+    title: 'Overview & Live Countdown',
+    subtitle: 'See the two-town diagram & countdown to 02 Aug 2027',
+    keywords: 'home overview countdown ramkund trimbakeshwar start',
     icon: Compass,
     payload: { section: 'overview' },
   },
   {
     id: 'go-calendar-amrit',
-    group: 'Order of Operations',
-    title: 'Step 2 · 2027 Amrit Snan Royal Bathing Dates',
+    group: 'Core Services',
+    title: 'Bath Dates — 2027 Royal Baths (Amrit Snan)',
     subtitle: '02 Aug, 31 Aug, 11 Sep (Nashik) & 12 Sep (Trimbak)',
-    keywords: 'shahi snan amrit dates august september calendar',
+    keywords: 'shahi snan amrit dates august september calendar bath',
     icon: CalendarDays,
     payload: { section: 'calendar', calendarFilter: 'amrit' },
   },
   {
     id: 'go-calendar-calm',
-    group: 'Order of Operations',
-    title: 'Step 2 · Calm Parvasnan Dates for Elders & Families',
-    subtitle: '12 Aug Ekadashi, 05 Sep Rishi Panchami, 15 Sep & 14 Nov',
-    keywords: 'calm elder senior parvasnan rishi panchami purnima',
+    group: 'Core Services',
+    title: 'Bath Dates — Quiet Family & Elder Days',
+    subtitle: '12 Aug, 05 Sep, 15 Sep & 14 Nov with lower crowds',
+    keywords: 'calm elder senior parvasnan quiet family',
     icon: CalendarDays,
     payload: { section: 'calendar', calendarFilter: 'calm' },
   },
   {
     id: 'go-atlas',
-    group: 'Order of Operations',
-    title: 'Step 3 · Dual-Corridor Map, Ghats & Park-and-Ride',
-    subtitle: 'Interactive schematic map, Tapovan Sadhugram & ICU grid',
-    keywords: 'map ghats parking park ride railway ozar sadhugram',
+    group: 'Core Services',
+    title: 'Map & Routes — Ghats, Parking & Rail',
+    subtitle: 'Interactive map, Park-and-Ride shuttles & train hubs',
+    keywords: 'map ghats parking shuttle railway ozar route',
     icon: MapIcon,
     payload: { section: 'atlas', atlasMode: 'atlas' },
   },
   {
-    id: 'go-akhadas',
-    group: 'Instant Lookups',
-    title: '13 Recognized Akhadas (Vaishnava, Shaiva & Udasin)',
-    subtitle: 'See which Naga Sadhu and Bairagi orders bathe at each ghat',
-    keywords: 'akhada juna naga sadhu vaishnava shaiva udasin',
-    icon: MapIcon,
-    payload: { section: 'atlas', atlasMode: 'akhadas' },
-  },
-  {
     id: 'go-stay-elders',
-    group: 'Order of Operations',
-    title: 'Step 4 · Stay Zones with Elevators & Senior Access',
+    group: 'Core Services',
+    title: 'Where to Stay — Senior & Lift-Friendly Areas',
     subtitle: 'Compare Gangapur Rd, Nashik Rd & walkable Panchavati',
     keywords: 'hotel stay elders lift elevator gangapur panchavati',
     icon: BedDouble,
@@ -91,66 +80,48 @@ const QUICK_ACTIONS: QuickActionItem[] = [
   },
   {
     id: 'go-stay-tents',
-    group: 'Instant Lookups',
-    title: 'Sadhugram & Private 2-Acre Tent Cities',
-    subtitle: 'Deluxe, Luxury & Royal monsoon-raised tent tiers',
+    group: 'Core Services',
+    title: 'Where to Stay — Sadhugram & Tent Cities',
+    subtitle: 'Compare Basic, Deluxe, Luxury & Royal tent stays',
     keywords: 'tent city sadhugram tapovan deluxe luxury royal',
     icon: BedDouble,
     payload: { section: 'stay', stayFilter: 'tent' },
   },
   {
     id: 'tool-budget',
-    group: 'Interactive Tools',
-    title: 'Estimate Full Trip Budget (INR / USD / GBP / EUR)',
-    subtitle: 'Factor Amrit Snan hotel surge, origin rail/air & group size',
+    group: 'Planning Tools',
+    title: 'Trip Cost Calculator (INR / USD / GBP / EUR)',
+    subtitle: 'Estimate stay, rail/air travel, food & local shuttle cost',
     keywords: 'budget cost price calculator rupee dollar surge',
     icon: Calculator,
     payload: { section: 'tools', toolTab: 'budget' },
   },
   {
     id: 'tool-itinerary',
-    group: 'Interactive Tools',
-    title: 'Build 2N/3D, 3N/4D (+ Shirdi), or 4N/5D Itinerary',
-    subtitle: 'Step-by-step plans with monsoon & senior rest buffers',
+    group: 'Planning Tools',
+    title: 'Day-by-Day Plan (2–5 Days)',
+    subtitle: 'Ready templates including Trimbak & optional Shirdi',
     keywords: 'itinerary shirdi 2n3d 3n4d 4n5d schedule plan copy',
     icon: Compass,
     payload: { section: 'tools', toolTab: 'itinerary' },
   },
   {
-    id: 'tool-reach',
-    group: 'Interactive Tools',
-    title: 'Reach, Satellite Rail & Park-and-Ride Shuttle Guide',
-    subtitle: 'Nashik Rd NK, Deolali/Odha, Ozar ISK & outer highway lots',
-    keywords: 'reach train flight bus shuttle parking rajur bahula',
-    icon: Navigation,
-    payload: { section: 'tools', toolTab: 'reach' },
-  },
-  {
-    id: 'tool-packing',
-    group: 'Interactive Tools',
-    title: 'Monsoon & Ghat Packing Checklist',
-    subtitle: 'Interactive waterproof & elder medical packing tracker',
-    keywords: 'packing checklist monsoon poncho shoes medicine',
-    icon: CheckSquare,
-    payload: { section: 'tools', toolTab: 'packing' },
-  },
-  {
     id: 'tool-icard',
-    group: 'Interactive Tools',
-    title: 'Generate Printable Pilgrim Safety & Meeting-Point I-Card',
-    subtitle: 'Download SVG or print emergency tag for elders & children',
-    keywords: 'icard card emergency meeting point safety download print',
+    group: 'Planning Tools',
+    title: 'Safety ID Card & Monsoon Packing List',
+    subtitle: 'Download/print a pocket family ID card & packing list',
+    keywords: 'icard i-card id card emergency meeting point safety packing monsoon download print',
     icon: IdCard,
-    payload: { section: 'tools', toolTab: 'icard' },
+    payload: { section: 'tools', toolTab: 'readiness' },
   },
   {
     id: 'go-safety',
-    group: 'Order of Operations',
-    title: 'Step 6 · First-Timer Mistakes, Pujas & Marathi/Hindi Phrases',
-    subtitle: 'Tamrapatradhari pujas, river chains, 112 & 10 reference links',
-    keywords: 'mistakes puja narayan nagbali tripindi safety marathi hindi 112',
-    icon: ShieldAlert,
-    payload: { section: 'safety' },
+    group: 'Planning Tools',
+    title: 'First-Timer Tips, Pujas & Hindi/Marathi Phrases',
+    subtitle: '6 mistakes to avoid, Trimbak pujas & local phrases',
+    keywords: 'mistakes puja safety marathi hindi 112 tips',
+    icon: ShieldCheck,
+    payload: { section: 'tools', toolTab: 'readiness' },
   },
 ];
 
@@ -180,7 +151,6 @@ export function CommandModal({ open, onClose, onExecute }: CommandModalProps) {
     setSelectedIndex(0);
   }, [query, open]);
 
-  // Preserve and restore trigger focus for keyboard accessibility
   useEffect(() => {
     if (open) {
       previousFocusRef.current = document.activeElement as HTMLElement | null;
@@ -231,7 +201,7 @@ export function CommandModal({ open, onClose, onExecute }: CommandModalProps) {
         aria-hidden="true"
       />
 
-      <div className="relative w-full max-w-2xl rounded-2xl bg-white/88 backdrop-blur-2xl border border-white/95 shadow-2xl overflow-hidden">
+      <div className="relative w-full max-w-xl rounded-2xl bg-white/88 backdrop-blur-2xl border border-white/95 shadow-2xl overflow-hidden">
         <div className="flex items-center gap-3 px-4 py-3.5 border-b border-[#E5DDD0]/80">
           <Search className="w-4 h-4 text-[#9A3412] shrink-0" aria-hidden="true" />
           <label htmlFor="command-palette-input" className="sr-only">
@@ -247,7 +217,7 @@ export function CommandModal({ open, onClose, onExecute }: CommandModalProps) {
             aria-expanded="true"
             aria-controls="command-palette-listbox"
             aria-activedescendant={activeItemId}
-            placeholder="Jump to a step, Amrit Snan date, stay zone, or planning tool..."
+            placeholder="Search dates, stay areas, map, budget, or safety ID..."
             className="w-full bg-transparent text-sm text-[#1C1917] placeholder:text-[#57534E] focus:outline-none"
           />
           <button
@@ -264,12 +234,12 @@ export function CommandModal({ open, onClose, onExecute }: CommandModalProps) {
           id="command-palette-listbox"
           role="listbox"
           aria-label="Available Quick Actions"
-          className="max-h-[60vh] overflow-y-auto p-2 space-y-1"
+          className="max-h-[58vh] overflow-y-auto p-2 space-y-1"
         >
           {filtered.length === 0 ? (
             <div className="py-10 text-center text-sm text-[#57534E]">
-              No matching quick action for &ldquo;{query}&rdquo;. Try &ldquo;budget&rdquo;,
-              &ldquo;Trimbak&rdquo;, &ldquo;elders&rdquo;, or &ldquo;I-Card&rdquo;.
+              No match for &ldquo;{query}&rdquo;. Try &ldquo;dates&rdquo;, &ldquo;stay&rdquo;,
+              &ldquo;budget&rdquo;, or &ldquo;I-Card&rdquo;.
             </div>
           ) : (
             filtered.map((item, idx) => {
@@ -312,19 +282,7 @@ export function CommandModal({ open, onClose, onExecute }: CommandModalProps) {
                       </div>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    <span
-                      className={`hidden sm:inline text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${
-                        isSelected
-                          ? 'bg-white/15 text-white'
-                          : 'bg-[#FAF7F2] text-[#57534E] border border-[#E5DDD0]'
-                      }`}
-                    >
-                      {item.group}
-                    </span>
-                    <ArrowRight className="w-3.5 h-3.5 opacity-70" aria-hidden="true" />
-                  </div>
+                  <ArrowRight className="w-3.5 h-3.5 opacity-70 shrink-0" aria-hidden="true" />
                 </button>
               );
             })
@@ -332,8 +290,8 @@ export function CommandModal({ open, onClose, onExecute }: CommandModalProps) {
         </div>
 
         <div className="px-4 py-2.5 bg-[#FAF7F2]/85 border-t border-[#E5DDD0]/80 flex items-center justify-between text-[11px] text-[#57534E]">
-          <span>Use ↑↓ arrows and Enter to jump</span>
-          <span>Esc to close · ⌘K / Ctrl+K anytime</span>
+          <span>↑↓ to select · Enter to open</span>
+          <span>Esc to close</span>
         </div>
       </div>
     </div>

@@ -2,20 +2,22 @@ import { useEffect, useState } from 'react';
 import {
   Calculator,
   CalendarCheck,
-  Navigation,
-  CheckSquare,
-  IdCard,
+  ShieldCheck,
   Copy,
   Check,
   Printer,
   RotateCcw,
   Download,
+  ExternalLink,
 } from 'lucide-react';
 import {
   ORIGIN_PROFILES,
   ITINERARY_TEMPLATES,
-  REACH_ROUTES,
   PACKING_ITEMS,
+  FIRST_TIMER_MISTAKES,
+  TRIMBAK_PUJAS,
+  PHRASEBOOK,
+  REFERENCE_SOURCES,
 } from '../data/planningData';
 import { Accordion } from './Accordion';
 import {
@@ -32,7 +34,7 @@ import {
   sanitizeCardField,
 } from '../utils/security';
 
-export type ToolTab = 'budget' | 'itinerary' | 'reach' | 'packing' | 'icard';
+export type ToolTab = 'budget' | 'itinerary' | 'readiness';
 
 const PACKING_IDS = new Set(PACKING_ITEMS.map((item) => item.id));
 const PACKING_STORAGE_KEY = 'kumbh27_packing_checked';
@@ -55,7 +57,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
     if (externalTab) setActiveTab(externalTab);
   }, [externalTab]);
 
-  // 1. Budget Estimator state
+  // 1. Cost Estimator
   const [originId, setOriginId] = useState(ORIGIN_PROFILES[0].id);
   const [travelers, setTravelers] = useState(3);
   const [nights, setNights] = useState(3);
@@ -64,33 +66,27 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
   const [isPeakAmrit, setIsPeakAmrit] = useState(true);
   const [currency, setCurrency] = useState<CurrencyCode>('INR');
 
-  // 2. Itinerary Builder state
+  // 2. Day-by-Day Plan
   const [templateId, setTemplateId] = useState(ITINERARY_TEMPLATES[1].id);
   const [includeElderBuffers, setIncludeElderBuffers] = useState(true);
-  const [includePujaMorning, setIncludePujaMorning] = useState(false);
   const [copiedPlan, setCopiedPlan] = useState(false);
 
-  // 3. Reach & Park-and-Ride state
-  const [reachId, setReachId] = useState(REACH_ROUTES[0].id);
-
-  // 4. Packing List state (validated localStorage)
+  // 3. Packing List + Safety I-Card
   const [checkedIds, setCheckedIds] = useState<string[]>(() =>
     safeStorageGet<string[]>(PACKING_STORAGE_KEY, isValidPackingIdArray, [])
   );
-  const [packCategory, setPackCategory] = useState<string>('All');
-
-  useEffect(() => {
-    safeStorageSet(PACKING_STORAGE_KEY, checkedIds);
-  }, [checkedIds]);
-
-  // 5. Digital Safety I-Card state
   const [cardName, setCardName] = useState('Ramesh Kulkarni');
   const [cardAge, setCardAge] = useState('68');
   const [cardBlood, setCardBlood] = useState('B+');
   const [cardPhone, setCardPhone] = useState('+91 98XXX XXXXX');
-  const [cardStay, setCardStay] = useState('Hotel Panchavati · Gangapur Rd Shuttle');
-  const [cardMeeting, setCardMeeting] = useState('Kalaram Mandir East Gate Pillar #2');
+  const [cardStay, setCardStay] = useState('Hotel Panchavati · Gangapur Rd');
+  const [cardMeeting, setCardMeeting] = useState('Kalaram Temple East Gate');
   const [cardMedical, setCardMedical] = useState('BP meds in pocket · Vegetarian');
+  const [copiedPhraseIdx, setCopiedPhraseIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    safeStorageSet(PACKING_STORAGE_KEY, checkedIds);
+  }, [checkedIds]);
 
   const origin = ORIGIN_PROFILES.find((o) => o.id === originId) ?? ORIGIN_PROFILES[0];
   const budget = calculateTripBudget({
@@ -106,26 +102,15 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
     ITINERARY_TEMPLATES.find((t) => t.id === templateId) ?? ITINERARY_TEMPLATES[0];
 
   function copyItineraryText() {
-    const lines: string[] = [
-      `NASHIK KUMBH MELA 2027 ITINERARY: ${selectedTemplate.name}`,
-      `Ideal For: ${selectedTemplate.idealFor}`,
-      '',
+    const lines = [
+      `NASHIK KUMBH MELA 2027 PLAN: ${selectedTemplate.name}`,
       ...selectedTemplate.days.flatMap((d) => [
         `${d.day}: ${d.title}`,
         `- Morning: ${d.morning}`,
         `- Afternoon: ${d.afternoon}`,
         `- Evening: ${d.evening}`,
-        `- Buffer Note: ${d.bufferNote}${
-          includeElderBuffers ? ' [Senior buffer: avoid 2–4 PM sun/queues; verify hotel lift]' : ''
-        }`,
-        '',
       ]),
     ];
-    if (includePujaMorning) {
-      lines.push(
-        'ADD-ON: Reserve an extra morning at Trimbakeshwar with a verified Tamrapatradhari Purohit for Tripindi Shraddha / Rudrabhishek on a non-Snan day.'
-      );
-    }
     navigator.clipboard?.writeText(lines.join('\n')).then(() => {
       setCopiedPlan(true);
       setTimeout(() => setCopiedPlan(false), 2000);
@@ -170,43 +155,34 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
     URL.revokeObjectURL(url);
   }
 
-  const activeReach = REACH_ROUTES.find((r) => r.id === reachId) ?? REACH_ROUTES[0];
-  const filteredPack =
-    packCategory === 'All'
-      ? PACKING_ITEMS
-      : PACKING_ITEMS.filter((item) => item.category === packCategory);
-
   return (
     <div className="space-y-6">
-      <div className="glass-panel rounded-2xl p-6 space-y-2">
+      <div className="glass-hero rounded-3xl p-6 space-y-2">
         <span className="text-xs font-bold uppercase tracking-[0.16em] text-[#9A3412]">
-          Step 05 · Execute Budget, Route &amp; Readiness
+          Service 04 · Budget &amp; Plan
         </span>
         <h1 className="font-serif text-3xl sm:text-4xl font-bold text-[#1C1917]">
-          Pilgrim Planning Studio
+          Cost Calculator, Day Plan &amp; Safety ID
         </h1>
-        <p className="text-sm text-[#44403C] max-w-3xl">
-          Calculate realistic group budgets, export a 2N–5N itinerary, verify Park-and-Ride shuttle
-          legs, pack for monsoon ghats, and create a printable pocket I-Card.
+        <p className="text-sm text-[#44403C] max-w-2xl">
+          Three simple tools to finalize your budget, itinerary, packing bag, and family safety tag.
         </p>
       </div>
 
-      {/* WAI-ARIA Tablist */}
+      {/* Simple 3-Tab Switcher */}
       <div
         className="flex flex-wrap gap-2 no-print"
         role="tablist"
         aria-label="Planning Studio Tools"
       >
         {[
-          { id: 'budget', label: 'Budget Estimator', icon: Calculator },
-          { id: 'itinerary', label: 'Itinerary Builder', icon: CalendarCheck },
-          { id: 'reach', label: 'Reach & Park-and-Ride', icon: Navigation },
+          { id: 'budget', label: '1. Cost Calculator', icon: Calculator },
+          { id: 'itinerary', label: '2. Day-by-Day Plan', icon: CalendarCheck },
           {
-            id: 'packing',
-            label: `Monsoon Checklist (${checkedIds.length}/${PACKING_ITEMS.length})`,
-            icon: CheckSquare,
+            id: 'readiness',
+            label: `3. Safety ID & Pack List (${checkedIds.length}/${PACKING_ITEMS.length})`,
+            icon: ShieldCheck,
           },
-          { id: 'icard', label: 'Safety I-Card Generator', icon: IdCard },
         ].map((t) => {
           const Icon = t.icon;
           const active = activeTab === t.id;
@@ -222,7 +198,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
               className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
                 active
                   ? 'bg-[#B84315] text-white border-[#B84315] shadow-sm'
-                  : 'bg-white/75 text-[#44403C] border-[#DFD4C3] hover:border-[#B84315]'
+                  : 'bg-white/75 text-[#44403C] border-white/85 hover:border-[#B84315]'
               }`}
             >
               <Icon className="w-4 h-4" aria-hidden="true" />
@@ -232,7 +208,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
         })}
       </div>
 
-      {/* 1. BUDGET ESTIMATOR */}
+      {/* TAB 1: COST CALCULATOR */}
       {activeTab === 'budget' && (
         <div
           id="panel-budget"
@@ -240,20 +216,20 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
           aria-labelledby="tab-budget"
           className="grid lg:grid-cols-12 gap-6 items-start"
         >
-          <div className="lg:col-span-7 min-w-0 glass-panel rounded-2xl p-6 space-y-5">
+          <div className="lg:col-span-7 min-w-0 glass-panel rounded-3xl p-6 space-y-5">
             <div className="grid sm:grid-cols-2 gap-4">
               <div>
                 <label
                   htmlFor="budget-origin"
                   className="block text-xs font-bold uppercase tracking-wider text-[#57534E] mb-1.5"
                 >
-                  Origin City
+                  Starting City
                 </label>
                 <select
                   id="budget-origin"
                   value={originId}
                   onChange={(e) => setOriginId(e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85 text-sm font-medium text-[#1C1917]"
+                  className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/80 text-sm font-medium text-[#1C1917]"
                 >
                   {ORIGIN_PROFILES.map((o) => (
                     <option key={o.id} value={o.id}>
@@ -265,7 +241,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
 
               <div>
                 <span className="block text-xs font-bold uppercase tracking-wider text-[#57534E] mb-1.5">
-                  Travel Mode
+                  Travel By
                 </span>
                 <div className="grid grid-cols-3 gap-1.5" role="group" aria-label="Travel mode">
                   {(['train', 'flight', 'road'] as const).map((mode) => {
@@ -282,7 +258,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
                             ? 'opacity-40 cursor-not-allowed bg-[#F3EDE2]/70 border-[#E5DDD0]'
                             : budget.effectiveMode === mode
                             ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                            : 'bg-white/75 text-[#44403C] border-[#D6CBBA]'
+                            : 'bg-white/75 text-[#44403C] border-white/85'
                         }`}
                       >
                         {mode}
@@ -297,7 +273,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
                   htmlFor="budget-travelers"
                   className="block text-xs font-bold uppercase tracking-wider text-[#57534E] mb-1.5"
                 >
-                  Travellers: <span className="text-[#9A3412]">{travelers}</span> ({budget.roomsNeeded}{' '}
+                  People: <span className="text-[#9A3412]">{travelers}</span> ({budget.roomsNeeded}{' '}
                   room{budget.roomsNeeded > 1 ? 's' : ''})
                 </label>
                 <input
@@ -316,7 +292,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
                   htmlFor="budget-nights"
                   className="block text-xs font-bold uppercase tracking-wider text-[#57534E] mb-1.5"
                 >
-                  Duration:{' '}
+                  Stay:{' '}
                   <span className="text-[#9A3412]">
                     {nights} Nights / {nights + 1} Days
                   </span>
@@ -333,40 +309,35 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
               </div>
             </div>
 
-            <div>
-              <span className="block text-xs font-bold uppercase tracking-wider text-[#57534E] mb-1.5">
-                Stay Tier
-              </span>
-              <div className="grid sm:grid-cols-2 gap-2" role="group" aria-label="Stay tier">
-                {(Object.keys(STAY_RATES) as StayTierId[]).map((tid) => (
-                  <button
-                    key={tid}
-                    type="button"
-                    aria-pressed={stayTier === tid}
-                    onClick={() => setStayTier(tid)}
-                    className={`text-left p-3 rounded-xl border text-xs transition-colors ${
-                      stayTier === tid
-                        ? 'border-[#B84315] bg-white/95 text-[#1C1917] shadow-2xs'
-                        : 'border-white/75 bg-white/60 text-[#44403C]'
-                    }`}
-                  >
-                    <div className="font-bold">{STAY_RATES[tid].label}</div>
-                    <div className="text-[#57534E] mt-0.5 tabular-nums">
-                      {formatCurrency(
-                        isPeakAmrit ? STAY_RATES[tid].peak : STAY_RATES[tid].offPeak,
-                        currency
-                      )}{' '}
-                      / room / night
-                    </div>
-                  </button>
-                ))}
-              </div>
+            <div className="grid sm:grid-cols-2 gap-2" role="group" aria-label="Stay tier">
+              {(Object.keys(STAY_RATES) as StayTierId[]).map((tid) => (
+                <button
+                  key={tid}
+                  type="button"
+                  aria-pressed={stayTier === tid}
+                  onClick={() => setStayTier(tid)}
+                  className={`text-left p-3 rounded-xl border text-xs transition-colors ${
+                    stayTier === tid
+                      ? 'border-[#B84315] bg-white/95 text-[#1C1917]'
+                      : 'border-white/75 bg-white/55 text-[#44403C]'
+                  }`}
+                >
+                  <div className="font-bold">{STAY_RATES[tid].label}</div>
+                  <div className="text-[#57534E] mt-0.5 tabular-nums">
+                    {formatCurrency(
+                      isPeakAmrit ? STAY_RATES[tid].peak : STAY_RATES[tid].offPeak,
+                      currency
+                    )}{' '}
+                    / night
+                  </div>
+                </button>
+              ))}
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-4 pt-2 border-t border-[#E5DDD0]/60">
               <label
                 htmlFor="budget-peak-surge"
-                className="inline-flex items-center gap-2 text-sm font-medium text-[#1C1917] cursor-pointer"
+                className="inline-flex items-center gap-2 text-xs sm:text-sm font-medium text-[#1C1917] cursor-pointer"
               >
                 <input
                   id="budget-peak-surge"
@@ -375,13 +346,13 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
                   onChange={(e) => setIsPeakAmrit(e.target.checked)}
                   className="w-4 h-4 accent-[#B84315]"
                 />
-                <span>Include Peak Amrit Snan Surge (02 Aug, 31 Aug, 11–12 Sep)</span>
+                <span>Peak Bath Day Prices</span>
               </label>
 
               <div
                 className="inline-flex items-center gap-1 glass-panel-soft p-1 rounded-lg"
                 role="group"
-                aria-label="Display currency"
+                aria-label="Currency"
               >
                 {(['INR', 'USD', 'GBP', 'EUR'] as CurrencyCode[]).map((c) => (
                   <button
@@ -401,7 +372,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
           </div>
 
           <div
-            className="lg:col-span-5 min-w-0 glass-panel rounded-2xl p-6 space-y-4"
+            className="lg:col-span-5 min-w-0 glass-panel rounded-3xl p-6 space-y-4"
             aria-live="polite"
           >
             <h2 className="text-xs font-bold uppercase tracking-wider text-[#14535C]">
@@ -411,47 +382,33 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
               {formatCurrency(budget.totalBudget, currency)}
             </div>
             <div className="text-xs text-[#57534E] tabular-nums">
-              Approx. <strong>{formatCurrency(budget.perPerson, currency)}</strong> per person ·{' '}
-              {nights}N/{nights + 1}D ({isPeakAmrit ? 'Peak Amrit Snan' : 'Parvasnan'})
+              <strong>{formatCurrency(budget.perPerson, currency)}</strong> per person · {nights}N/
+              {nights + 1}D
             </div>
 
             <div className="divide-y divide-[#E5DDD0]/60 text-sm pt-2 border-t border-[#E5DDD0]/60">
               <div className="py-2 flex justify-between">
-                <span className="text-[#44403C]">
-                  Accommodation ({budget.roomsNeeded} rm × {nights}N)
-                </span>
-                <span className="font-semibold tabular-nums">
-                  {formatCurrency(budget.stayCost, currency)}
-                </span>
+                <span className="text-[#44403C]">Stay ({budget.roomsNeeded} rm × {nights}N)</span>
+                <span className="font-semibold tabular-nums">{formatCurrency(budget.stayCost, currency)}</span>
               </div>
               <div className="py-2 flex justify-between">
-                <span className="text-[#44403C]">Round-Trip Travel ({budget.effectiveMode})</span>
-                <span className="font-semibold tabular-nums">
-                  {formatCurrency(budget.travelCost, currency)}
-                </span>
+                <span className="text-[#44403C]">Travel ({budget.effectiveMode})</span>
+                <span className="font-semibold tabular-nums">{formatCurrency(budget.travelCost, currency)}</span>
               </div>
               <div className="py-2 flex justify-between">
-                <span className="text-[#44403C]">Meals, Prasad &amp; Bottled Water</span>
-                <span className="font-semibold tabular-nums">
-                  {formatCurrency(budget.foodCost, currency)}
-                </span>
+                <span className="text-[#44403C]">Food &amp; Water</span>
+                <span className="font-semibold tabular-nums">{formatCurrency(budget.foodCost, currency)}</span>
               </div>
               <div className="py-2 flex justify-between">
-                <span className="text-[#44403C]">Local Shuttles, Autos &amp; Trimbak Run</span>
-                <span className="font-semibold tabular-nums">
-                  {formatCurrency(budget.localShuttleCost, currency)}
-                </span>
+                <span className="text-[#44403C]">Local Shuttles &amp; Autos</span>
+                <span className="font-semibold tabular-nums">{formatCurrency(budget.localShuttleCost, currency)}</span>
               </div>
-            </div>
-
-            <div className="p-3 rounded-xl glass-panel-soft text-xs text-[#44403C]">
-              <strong>Route Tip ({origin.city}):</strong> {origin.travelTip}
             </div>
           </div>
         </div>
       )}
 
-      {/* 2. ITINERARY BUILDER */}
+      {/* TAB 2: DAY-BY-DAY PLAN */}
       {activeTab === 'itinerary' && (
         <div
           id="panel-itinerary"
@@ -460,7 +417,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
           className="space-y-5"
         >
           <div className="glass-panel rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4 no-print">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Itinerary template">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Trip duration">
               {ITINERARY_TEMPLATES.map((tpl) => (
                 <button
                   key={tpl.id}
@@ -470,7 +427,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
                   className={`px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors ${
                     templateId === tpl.id
                       ? 'bg-[#14535C] text-white border-[#14535C]'
-                      : 'bg-white/75 text-[#44403C] border-[#D6CBBA]'
+                      : 'bg-white/75 text-[#44403C] border-white/85'
                   }`}
                 >
                   {tpl.name}
@@ -478,7 +435,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
               ))}
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 text-xs">
+            <div className="flex items-center gap-3 text-xs">
               <label
                 htmlFor="itin-elder-buffers"
                 className="inline-flex items-center gap-1.5 cursor-pointer font-medium"
@@ -490,20 +447,7 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
                   onChange={(e) => setIncludeElderBuffers(e.target.checked)}
                   className="accent-[#B84315]"
                 />
-                Senior Rest Buffers
-              </label>
-              <label
-                htmlFor="itin-puja-morning"
-                className="inline-flex items-center gap-1.5 cursor-pointer font-medium"
-              >
-                <input
-                  id="itin-puja-morning"
-                  type="checkbox"
-                  checked={includePujaMorning}
-                  onChange={(e) => setIncludePujaMorning(e.target.checked)}
-                  className="accent-[#B84315]"
-                />
-                Trimbak Puja Morning
+                Senior Rest Breaks
               </label>
               <button
                 type="button"
@@ -520,390 +464,325 @@ export function PlanningToolkit({ externalTab }: PlanningToolkitProps) {
             </div>
           </div>
 
-          <div className="glass-panel rounded-2xl p-6 space-y-4">
-            <div className="border-b border-[#E5DDD0]/60 pb-4">
-              <div className="text-xs font-bold uppercase tracking-wider text-[#9A3412]">
-                {selectedTemplate.duration}
-              </div>
-              <h2 className="font-serif text-2xl font-bold text-[#1C1917] mt-0.5">
-                {selectedTemplate.name}
-              </h2>
-              <p className="text-sm text-[#44403C] mt-1">{selectedTemplate.idealFor}</p>
-            </div>
-
-            <div className="space-y-2.5">
-              {selectedTemplate.days.map((d, idx) => (
-                <Accordion
-                  key={d.day}
-                  title={`${d.day} — ${d.title}`}
-                  subtitle={d.morning}
-                  defaultOpen={idx === 0}
-                >
-                  <div className="grid md:grid-cols-3 gap-3 text-xs sm:text-sm text-[#292524] pt-1">
-                    <div className="p-3 rounded-xl glass-panel-soft">
-                      <strong className="text-[#14535C] block uppercase text-[10px] tracking-wider mb-1">
-                        Morning
-                      </strong>
-                      {d.morning}
-                    </div>
-                    <div className="p-3 rounded-xl glass-panel-soft">
-                      <strong className="text-[#14535C] block uppercase text-[10px] tracking-wider mb-1">
-                        Afternoon
-                      </strong>
-                      {d.afternoon}
-                    </div>
-                    <div className="p-3 rounded-xl glass-panel-soft">
-                      <strong className="text-[#14535C] block uppercase text-[10px] tracking-wider mb-1">
-                        Evening
-                      </strong>
-                      {d.evening}
-                    </div>
-                  </div>
-                  <div className="text-xs text-[#9A3412] pt-1">
-                    <strong>Logistics Buffer:</strong> {d.bufferNote}
-                    {includeElderBuffers &&
-                      ' · Senior Tip: Avoid midday sun/queues (12–3 PM) & verify hotel lift.'}
-                  </div>
-                </Accordion>
-              ))}
-            </div>
-
-            {includePujaMorning && (
-              <div className="p-4 rounded-xl glass-panel-soft border-l-2 border-l-[#B84315] text-sm text-[#292524]">
-                <strong className="text-[#9A3412]">Trimbakeshwar Puja Add-On:</strong> Schedule Narayan
-                Nagbali (3 days) or Tripindi Shraddha / Kaal Sarp Shanti (2–3 hrs) on a non-Amrit Snan
-                morning through a hereditary Tamrapatradhari Purohit at Kushavarta Chowk.
-              </div>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* 3. REACH & PARK-AND-RIDE */}
-      {activeTab === 'reach' && (
-        <div
-          id="panel-reach"
-          role="tabpanel"
-          aria-labelledby="tab-reach"
-          className="space-y-5"
-        >
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Arrival transport mode">
-            {REACH_ROUTES.map((r) => (
-              <button
-                key={r.id}
-                type="button"
-                aria-pressed={reachId === r.id}
-                onClick={() => setReachId(r.id)}
-                className={`px-3.5 py-2 text-xs font-semibold rounded-lg border transition-colors ${
-                  reachId === r.id
-                    ? 'bg-[#14535C] text-white border-[#14535C]'
-                    : 'bg-white/75 text-[#44403C] border-[#D6CBBA]'
-                }`}
+          <div className="space-y-2.5">
+            {selectedTemplate.days.map((d, idx) => (
+              <Accordion
+                key={d.day}
+                title={`${d.day} — ${d.title}`}
+                subtitle={d.morning}
+                defaultOpen={idx === 0}
               >
-                {r.mode}
-              </button>
+                <div className="grid md:grid-cols-3 gap-3 text-xs sm:text-sm text-[#292524] pt-1">
+                  <div className="p-3 rounded-xl glass-panel-soft">
+                    <strong className="text-[#14535C] block uppercase text-[10px] mb-1">Morning</strong>
+                    {d.morning}
+                  </div>
+                  <div className="p-3 rounded-xl glass-panel-soft">
+                    <strong className="text-[#14535C] block uppercase text-[10px] mb-1">Afternoon</strong>
+                    {d.afternoon}
+                  </div>
+                  <div className="p-3 rounded-xl glass-panel-soft">
+                    <strong className="text-[#14535C] block uppercase text-[10px] mb-1">Evening</strong>
+                    {d.evening}
+                  </div>
+                </div>
+                {includeElderBuffers && (
+                  <div className="text-xs text-[#9A3412] pt-1">
+                    <strong>Tip:</strong> {d.bufferNote}
+                  </div>
+                )}
+              </Accordion>
             ))}
           </div>
-
-          <div className="glass-panel rounded-2xl p-6 space-y-4">
-            <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#E5DDD0]/60 pb-4">
-              <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-[#9A3412]">
-                  {activeReach.mode}
-                </span>
-                <h2 className="font-serif text-2xl font-bold text-[#1C1917] mt-0.5">
-                  {activeReach.hubName}
-                </h2>
-              </div>
-              <div className="text-right text-xs text-[#57534E] tabular-nums">
-                <div>
-                  Ramkund: <strong>{activeReach.distanceToRamkund}</strong>
-                </div>
-                <div>
-                  Trimbakeshwar: <strong>{activeReach.distanceToTrimbak}</strong>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid md:grid-cols-2 gap-4 text-sm">
-              <div className="p-4 rounded-xl glass-panel-soft space-y-1.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#14535C]">
-                  Onward Transit &amp; Snan-Day Rules
-                </div>
-                <p className="text-[#292524] leading-relaxed">{activeReach.snanDayPlan}</p>
-                <p className="text-xs text-[#57534E] pt-1">Normal Transit: {activeReach.normalTime}</p>
-              </div>
-              <div className="p-4 rounded-xl glass-panel-soft space-y-1.5">
-                <div className="text-xs font-bold uppercase tracking-wider text-[#9A3412]">
-                  Outer Park-and-Ride / Satellite Terminals
-                </div>
-                <p className="text-[#292524] leading-relaxed">{activeReach.outerParkingHint}</p>
-                <p className="text-xs text-[#14535C] pt-1 font-medium">{activeReach.localConnect}</p>
-              </div>
-            </div>
-          </div>
         </div>
       )}
 
-      {/* 4. MONSOON PACKING CHECKLIST */}
-      {activeTab === 'packing' && (
+      {/* TAB 3: SAFETY ID & PACK LIST (+ FOLDED REFERENCES) */}
+      {activeTab === 'readiness' && (
         <div
-          id="panel-packing"
+          id="panel-readiness"
           role="tabpanel"
-          aria-labelledby="tab-packing"
-          className="glass-panel rounded-2xl p-6 space-y-5"
+          aria-labelledby="tab-readiness"
+          className="space-y-6"
         >
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Packing category filter">
-              {[
-                'All',
-                'Monsoon & Footwear',
-                'Documents & Safety',
-                'Elders & Medical',
-                'Snan & Temple Etiquette',
-              ].map((cat) => (
+          {/* Safety I-Card Builder */}
+          <div className="grid lg:grid-cols-12 gap-6 items-start">
+            <div className="lg:col-span-6 min-w-0 glass-panel rounded-3xl p-6 space-y-4 no-print">
+              <h2 className="text-xs font-bold uppercase tracking-wider text-[#14535C]">
+                Printable Pocket Safety ID Card
+              </h2>
+              <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                <div>
+                  <label htmlFor="icard-name" className="block text-xs font-semibold text-[#57534E] mb-1">
+                    Pilgrim Name
+                  </label>
+                  <input
+                    id="icard-name"
+                    type="text"
+                    maxLength={45}
+                    value={cardName}
+                    onChange={(e) => setCardName(sanitizeCardField(e.target.value, 45))}
+                    className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                  />
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label htmlFor="icard-age" className="block text-xs font-semibold text-[#57534E] mb-1">
+                      Age
+                    </label>
+                    <input
+                      id="icard-age"
+                      type="text"
+                      maxLength={6}
+                      value={cardAge}
+                      onChange={(e) => setCardAge(sanitizeCardField(e.target.value, 6))}
+                      className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="icard-blood" className="block text-xs font-semibold text-[#57534E] mb-1">
+                      Blood
+                    </label>
+                    <input
+                      id="icard-blood"
+                      type="text"
+                      maxLength={8}
+                      value={cardBlood}
+                      onChange={(e) => setCardBlood(sanitizeCardField(e.target.value, 8))}
+                      className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label htmlFor="icard-phone" className="block text-xs font-semibold text-[#57534E] mb-1">
+                    Family Phone
+                  </label>
+                  <input
+                    id="icard-phone"
+                    type="text"
+                    maxLength={28}
+                    value={cardPhone}
+                    onChange={(e) => setCardPhone(sanitizeCardField(e.target.value, 28))}
+                    className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                  />
+                </div>
+                <div>
+                  <label htmlFor="icard-stay" className="block text-xs font-semibold text-[#57534E] mb-1">
+                    Hotel / Area
+                  </label>
+                  <input
+                    id="icard-stay"
+                    type="text"
+                    maxLength={70}
+                    value={cardStay}
+                    onChange={(e) => setCardStay(sanitizeCardField(e.target.value, 70))}
+                    className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="icard-meeting" className="block text-xs font-semibold text-[#57534E] mb-1">
+                    Meeting Landmark (If Separated)
+                  </label>
+                  <input
+                    id="icard-meeting"
+                    type="text"
+                    maxLength={70}
+                    value={cardMeeting}
+                    onChange={(e) => setCardMeeting(sanitizeCardField(e.target.value, 70))}
+                    className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                  />
+                </div>
+                <div className="sm:col-span-2">
+                  <label htmlFor="icard-medical" className="block text-xs font-semibold text-[#57534E] mb-1">
+                    Medical / Notes
+                  </label>
+                  <input
+                    id="icard-medical"
+                    type="text"
+                    maxLength={75}
+                    value={cardMedical}
+                    onChange={(e) => setCardMedical(sanitizeCardField(e.target.value, 75))}
+                    className="w-full px-3 py-2 rounded-lg border border-white/85 bg-white/85"
+                  />
+                </div>
+              </div>
+              <div className="flex flex-wrap gap-3 pt-1">
                 <button
-                  key={cat}
                   type="button"
-                  aria-pressed={packCategory === cat}
-                  onClick={() => setPackCategory(cat)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-full border ${
-                    packCategory === cat
-                      ? 'bg-[#1C1917] text-white border-[#1C1917]'
-                      : 'bg-white/75 text-[#44403C] border-[#D6CBBA]'
-                  }`}
+                  onClick={downloadSvgCard}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B84315] text-white text-xs font-semibold hover:bg-[#9A3412]"
                 >
-                  {cat}
+                  <Download className="w-4 h-4" aria-hidden="true" /> Download ID (SVG)
                 </button>
-              ))}
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#1C1917] text-[#1C1917] text-xs font-semibold hover:bg-white"
+                >
+                  <Printer className="w-4 h-4" aria-hidden="true" /> Print
+                </button>
+              </div>
             </div>
-            <button
-              type="button"
-              onClick={() => setCheckedIds([])}
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#57534E] hover:text-[#9A3412]"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Reset List
-            </button>
+
+            <div className="lg:col-span-6 min-w-0">
+              <div className="print-only-card rounded-2xl border-2 border-[#1C1917] glass-panel overflow-hidden">
+                <div className="bg-[#14535C] text-white px-5 py-3.5">
+                  <div className="font-serif text-lg font-bold tracking-wide">
+                    NASHIK KUMBH 2027 · PILGRIM I-CARD
+                  </div>
+                  <div className="text-[11px] text-[#F2C57C] font-semibold">
+                    Emergency Helpline: 112 · Keep Inside Waterproof Pouch
+                  </div>
+                </div>
+                <div className="p-5 space-y-4">
+                  <div className="flex items-start justify-between gap-4 border-b border-[#DFD4C3] pb-3">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
+                        Pilgrim Name &amp; Age
+                      </div>
+                      <div className="font-serif text-2xl font-bold text-[#1C1917]">
+                        {cardName || 'Pilgrim Name'} ({cardAge || '--'} yrs)
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
+                        Blood Group
+                      </div>
+                      <div className="text-xl font-bold text-[#9A3412]">{cardBlood || '--'}</div>
+                    </div>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3 text-sm">
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
+                        Emergency Phone
+                      </div>
+                      <div className="font-bold text-[#1C1917] tabular-nums">{cardPhone}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
+                        Hotel / Area
+                      </div>
+                      <div className="font-medium text-[#1C1917]">{cardStay}</div>
+                    </div>
+                  </div>
+                  <div className="p-3 rounded-xl glass-panel-soft">
+                    <div className="text-[10px] uppercase tracking-wider text-[#9A3412] font-bold">
+                      Meeting Point
+                    </div>
+                    <div className="text-sm font-bold text-[#1C1917] mt-0.5">{cardMeeting}</div>
+                  </div>
+                  <div className="text-xs font-semibold text-[#14535C]">Notes: {cardMedical}</div>
+                </div>
+              </div>
+            </div>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-3">
-            {filteredPack.map((item) => {
-              const checked = checkedIds.includes(item.id);
-              return (
-                <label
-                  key={item.id}
-                  htmlFor={`pack-${item.id}`}
-                  className={`flex items-start gap-3 p-3.5 rounded-xl border cursor-pointer transition-colors ${
-                    checked
-                      ? 'bg-emerald-50/75 border-emerald-300'
-                      : 'glass-panel-soft hover:border-[#B84315]'
-                  }`}
-                >
-                  <input
-                    id={`pack-${item.id}`}
-                    type="checkbox"
-                    checked={checked}
-                    onChange={() => togglePackItem(item.id)}
-                    className="mt-1 w-4 h-4 accent-[#14535C]"
-                  />
-                  <div>
-                    <div
-                      className={`text-sm font-semibold ${
+          {/* Packing Checklist & Reference Accordions */}
+          <Accordion
+            title={`Monsoon Packing List (${checkedIds.length}/${PACKING_ITEMS.length} packed)`}
+            subtitle="Rain gear, non-slip sandals, power banks & medicines"
+            defaultOpen
+          >
+            <div className="flex justify-end pb-2">
+              <button
+                type="button"
+                onClick={() => setCheckedIds([])}
+                className="inline-flex items-center gap-1 text-xs font-semibold text-[#57534E] hover:text-[#9A3412]"
+              >
+                <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" /> Reset
+              </button>
+            </div>
+            <div className="grid md:grid-cols-2 gap-2.5">
+              {PACKING_ITEMS.map((item) => {
+                const checked = checkedIds.includes(item.id);
+                return (
+                  <label
+                    key={item.id}
+                    htmlFor={`pack-${item.id}`}
+                    className={`flex items-start gap-3 p-3 rounded-xl border cursor-pointer transition-colors ${
+                      checked ? 'bg-emerald-50/75 border-emerald-300' : 'glass-panel-soft'
+                    }`}
+                  >
+                    <input
+                      id={`pack-${item.id}`}
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() => togglePackItem(item.id)}
+                      className="mt-1 w-4 h-4 accent-[#14535C]"
+                    />
+                    <span
+                      className={`text-xs sm:text-sm font-medium ${
                         checked ? 'line-through text-[#57534E]' : 'text-[#1C1917]'
                       }`}
                     >
                       {item.text}
-                    </div>
-                    <div className="text-xs text-[#57534E] mt-0.5">{item.why}</div>
-                  </div>
-                </label>
-              );
-            })}
-          </div>
-        </div>
-      )}
-
-      {/* 5. DIGITAL PILGRIM SAFETY I-CARD GENERATOR */}
-      {activeTab === 'icard' && (
-        <div
-          id="panel-icard"
-          role="tabpanel"
-          aria-labelledby="tab-icard"
-          className="grid lg:grid-cols-12 gap-6 items-start"
-        >
-          <div className="lg:col-span-6 min-w-0 glass-panel rounded-2xl p-6 space-y-4 no-print">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-[#14535C]">
-              Family &amp; Elder Emergency Tag (Runs 100% Locally)
-            </h2>
-            <div className="grid sm:grid-cols-2 gap-3 text-sm">
-              <div>
-                <label htmlFor="icard-name" className="block text-xs font-semibold text-[#57534E] mb-1">
-                  Pilgrim Name
-                </label>
-                <input
-                  id="icard-name"
-                  type="text"
-                  maxLength={45}
-                  value={cardName}
-                  onChange={(e) => setCardName(sanitizeCardField(e.target.value, 45))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                />
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label htmlFor="icard-age" className="block text-xs font-semibold text-[#57534E] mb-1">
-                    Age
+                    </span>
                   </label>
-                  <input
-                    id="icard-age"
-                    type="text"
-                    maxLength={6}
-                    value={cardAge}
-                    onChange={(e) => setCardAge(sanitizeCardField(e.target.value, 6))}
-                    className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                  />
-                </div>
-                <div>
-                  <label htmlFor="icard-blood" className="block text-xs font-semibold text-[#57534E] mb-1">
-                    Blood
-                  </label>
-                  <input
-                    id="icard-blood"
-                    type="text"
-                    maxLength={8}
-                    value={cardBlood}
-                    onChange={(e) => setCardBlood(sanitizeCardField(e.target.value, 8))}
-                    className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                  />
-                </div>
+                );
+              })}
+            </div>
+          </Accordion>
+
+          <Accordion
+            title="Common Mistakes, Trimbak Pujas & Local Phrases"
+            subtitle="6 first-timer tips, hereditary temple pujas, Marathi/Hindi phrases & 10 source guides"
+          >
+            <div className="space-y-4">
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                {FIRST_TIMER_MISTAKES.map((m) => (
+                  <div key={m.mistake} className="p-3 rounded-xl glass-panel-soft text-xs">
+                    <div className="font-bold text-[#9A3412]">{m.mistake}</div>
+                    <div className="text-[#44403C] mt-0.5">{m.fix}</div>
+                  </div>
+                ))}
               </div>
-              <div>
-                <label htmlFor="icard-phone" className="block text-xs font-semibold text-[#57534E] mb-1">
-                  Emergency Phone
-                </label>
-                <input
-                  id="icard-phone"
-                  type="text"
-                  maxLength={28}
-                  value={cardPhone}
-                  onChange={(e) => setCardPhone(sanitizeCardField(e.target.value, 28))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                />
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                {TRIMBAK_PUJAS.map((p) => (
+                  <div key={p.name} className="p-3 rounded-xl glass-panel-soft text-xs">
+                    <div className="font-bold text-[#1C1917]">{p.name} ({p.duration})</div>
+                    <div className="text-[#44403C] mt-0.5">{p.purpose}</div>
+                  </div>
+                ))}
               </div>
-              <div>
-                <label htmlFor="icard-stay" className="block text-xs font-semibold text-[#57534E] mb-1">
-                  Stay Base
-                </label>
-                <input
-                  id="icard-stay"
-                  type="text"
-                  maxLength={70}
-                  value={cardStay}
-                  onChange={(e) => setCardStay(sanitizeCardField(e.target.value, 70))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                />
+              <div className="grid sm:grid-cols-2 gap-2.5">
+                {PHRASEBOOK.map((ph, idx) => (
+                  <div key={ph.en} className="p-3 rounded-xl glass-panel-soft text-xs space-y-1">
+                    <div className="flex justify-between gap-2 font-bold">
+                      <span>{ph.en}</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          navigator.clipboard?.writeText(`${ph.mr} (${ph.hi})`).then(() => {
+                            setCopiedPhraseIdx(idx);
+                            setTimeout(() => setCopiedPhraseIdx(null), 1500);
+                          });
+                        }}
+                        className="text-[#14535C] shrink-0"
+                      >
+                        {copiedPhraseIdx === idx ? 'Copied' : 'Copy'}
+                      </button>
+                    </div>
+                    <div className="text-[#9A3412]">MR: {ph.mr}</div>
+                    <div className="text-[#57534E]">HI: {ph.hi}</div>
+                  </div>
+                ))}
               </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="icard-meeting" className="block text-xs font-semibold text-[#57534E] mb-1">
-                  Fixed Landmark Meeting Point
-                </label>
-                <input
-                  id="icard-meeting"
-                  type="text"
-                  maxLength={70}
-                  value={cardMeeting}
-                  onChange={(e) => setCardMeeting(sanitizeCardField(e.target.value, 70))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                />
-              </div>
-              <div className="sm:col-span-2">
-                <label htmlFor="icard-medical" className="block text-xs font-semibold text-[#57534E] mb-1">
-                  Medical / Notes
-                </label>
-                <input
-                  id="icard-medical"
-                  type="text"
-                  maxLength={75}
-                  value={cardMedical}
-                  onChange={(e) => setCardMedical(sanitizeCardField(e.target.value, 75))}
-                  className="w-full px-3 py-2 rounded-lg border border-[#D6CBBA] bg-white/85"
-                />
+              <div className="grid sm:grid-cols-2 gap-2">
+                {REFERENCE_SOURCES.map((src) => (
+                  <a
+                    key={src.url}
+                    href={src.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="p-2.5 rounded-lg glass-panel-soft text-xs font-semibold text-[#14535C] flex items-center justify-between hover:bg-white"
+                  >
+                    <span className="truncate">{src.name}</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  </a>
+                ))}
               </div>
             </div>
-            <div className="flex flex-wrap gap-3 pt-2">
-              <button
-                type="button"
-                onClick={downloadSvgCard}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#B84315] text-white text-xs font-semibold hover:bg-[#9A3412]"
-              >
-                <Download className="w-4 h-4" aria-hidden="true" /> Download I-Card (SVG)
-              </button>
-              <button
-                type="button"
-                onClick={() => window.print()}
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-[#1C1917] text-[#1C1917] text-xs font-semibold hover:bg-white"
-              >
-                <Printer className="w-4 h-4" aria-hidden="true" /> Print Pocket Tag
-              </button>
-            </div>
-          </div>
-
-          <div className="lg:col-span-6 min-w-0">
-            <div className="print-only-card rounded-2xl border-2 border-[#1C1917] glass-panel overflow-hidden">
-              <div className="bg-[#14535C] text-white px-5 py-3.5">
-                <div className="font-serif text-lg font-bold tracking-wide">
-                  NASHIK KUMBH 2027 · PILGRIM I-CARD
-                </div>
-                <div className="text-[11px] text-[#F2C57C] font-semibold">
-                  Emergency Helpline: 112 · Keep Inside Waterproof Pouch
-                </div>
-              </div>
-              <div className="p-5 space-y-4">
-                <div className="flex items-start justify-between gap-4 border-b border-[#DFD4C3] pb-3">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
-                      Pilgrim Name &amp; Age
-                    </div>
-                    <div className="font-serif text-2xl font-bold text-[#1C1917]">
-                      {cardName || 'Pilgrim Name'} ({cardAge || '--'} yrs)
-                    </div>
-                  </div>
-                  <div className="text-right">
-                    <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
-                      Blood Group
-                    </div>
-                    <div className="text-xl font-bold text-[#9A3412]">{cardBlood || '--'}</div>
-                  </div>
-                </div>
-
-                <div className="grid sm:grid-cols-2 gap-3 text-sm">
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
-                      Family / Guardian Contact
-                    </div>
-                    <div className="font-bold text-[#1C1917] tabular-nums">{cardPhone}</div>
-                  </div>
-                  <div>
-                    <div className="text-[10px] uppercase tracking-wider text-[#57534E] font-bold">
-                      Stay Zone / Hotel
-                    </div>
-                    <div className="font-medium text-[#1C1917]">{cardStay}</div>
-                  </div>
-                </div>
-
-                <div className="p-3 rounded-xl glass-panel-soft">
-                  <div className="text-[10px] uppercase tracking-wider text-[#9A3412] font-bold">
-                    Fixed Family Meeting Point (If Separated)
-                  </div>
-                  <div className="text-sm font-bold text-[#1C1917] mt-0.5">{cardMeeting}</div>
-                </div>
-
-                <div className="text-xs font-semibold text-[#14535C]">
-                  Medical / Notes: {cardMedical}
-                </div>
-              </div>
-            </div>
-          </div>
+          </Accordion>
         </div>
       )}
     </div>

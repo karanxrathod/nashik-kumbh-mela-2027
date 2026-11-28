@@ -7,26 +7,25 @@ import { DualSiteAtlas } from '../components/DualSiteAtlas';
 import { PlanningToolkit } from '../components/PlanningToolkit';
 import { SnanCalendar } from '../components/SnanCalendar';
 import { AccommodationGuide } from '../components/AccommodationGuide';
-import { GuideSafetyPujas } from '../components/GuideSafetyPujas';
 
 async function expectNoA11yViolations(container: HTMLElement) {
   const results = await axe.run(container, {
     rules: {
-      // jsdom does not compute real CSS color contrast pixels, so rely on explicit verified palette
       'color-contrast': { enabled: false },
     },
   });
   expect(results.violations).toEqual([]);
 }
 
-describe('Landing Page & App Routing', () => {
-  it('renders Landing Page at / with zero axe violations and navigates to /planner', async () => {
+describe('Minimalist Landing Page & App Routing', () => {
+  it('renders Landing Page at / with 4 core services, zero axe violations, and navigates to /planner', async () => {
     const user = userEvent.setup();
     const { container } = render(<App initialRoute="landing" />);
 
     expect(
-      screen.getByRole('heading', { level: 1, name: /Nashik Kumbh Mela 2027/i })
+      screen.getByRole('heading', { level: 1, name: /Plan Your Nashik Kumbh 2027 Trip in Minutes/i })
     ).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /Everything You Need, Simplified/i })).toBeInTheDocument();
 
     await expectNoA11yViolations(container);
 
@@ -38,13 +37,13 @@ describe('Landing Page & App Routing', () => {
       expect(
         screen.getByRole('heading', {
           level: 1,
-          name: /Nashik Kumbh Mela 2027 Field Guide/i,
+          name: /Two Sacred Towns, One Simple Plan/i,
         })
       ).toBeInTheDocument();
     });
   });
 
-  it('supports Command+K Quick Actions modal filtering and tool jumping', async () => {
+  it('supports Command+K Quick Actions modal filtering and jumping straight to Safety ID & Pack List', async () => {
     const user = userEvent.setup();
     const { container } = render(<App initialRoute="planner" />);
 
@@ -61,13 +60,15 @@ describe('Landing Page & App Routing', () => {
     await user.keyboard('{Enter}');
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { level: 1, name: /Pilgrim Planning Studio/i })).toBeInTheDocument();
+      expect(
+        screen.getByRole('heading', { level: 1, name: /Cost Calculator, Day Plan & Safety ID/i })
+      ).toBeInTheDocument();
       expect(screen.getByText(/NASHIK KUMBH 2027 · PILGRIM I-CARD/i)).toBeInTheDocument();
     });
   });
 });
 
-describe('Interactive Accessibility: Atlas & Planning Studio', () => {
+describe('Interactive Accessibility across All 4 Services', () => {
   it('allows keyboard selection on SVG corridor map markers with zero axe violations', async () => {
     const user = userEvent.setup();
     const { container } = render(<DualSiteAtlas />);
@@ -85,9 +86,9 @@ describe('Interactive Accessibility: Atlas & Planning Studio', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('switches ARIA tabs in Planning Studio and updates Safety I-Card live with zero axe violations', async () => {
+  it('updates Safety I-Card live inside Readiness tab with zero axe violations', async () => {
     const user = userEvent.setup();
-    const { container } = render(<PlanningToolkit externalTab="icard" />);
+    const { container } = render(<PlanningToolkit externalTab="readiness" />);
 
     const nameInput = screen.getByLabelText(/Pilgrim Name/i);
     await user.clear(nameInput);
@@ -97,14 +98,14 @@ describe('Interactive Accessibility: Atlas & Planning Studio', () => {
     await expectNoA11yViolations(container);
   });
 
-  it('passes axe-core WCAG audits on SnanCalendar, AccommodationGuide, and GuideSafetyPujas', async () => {
+  it('passes axe-core WCAG audits on SnanCalendar, AccommodationGuide, and Budget tab', async () => {
     const { container: c1 } = render(<SnanCalendar />);
     await expectNoA11yViolations(c1);
 
     const { container: c2 } = render(<AccommodationGuide />);
     await expectNoA11yViolations(c2);
 
-    const { container: c3 } = render(<GuideSafetyPujas />);
+    const { container: c3 } = render(<PlanningToolkit externalTab="budget" />);
     await expectNoA11yViolations(c3);
   });
 });

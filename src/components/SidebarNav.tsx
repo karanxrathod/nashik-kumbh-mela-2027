@@ -4,13 +4,12 @@ import {
   Map as MapIcon,
   BedDouble,
   SlidersHorizontal,
-  ShieldCheck,
   X,
   ExternalLink,
   Home,
 } from 'lucide-react';
 
-export type AppSectionId = 'overview' | 'calendar' | 'atlas' | 'stay' | 'tools' | 'safety';
+export type AppSectionId = 'overview' | 'calendar' | 'atlas' | 'stay' | 'tools';
 
 export interface NavGroup {
   label: string;
@@ -25,59 +24,47 @@ export interface NavGroup {
 
 export const NAV_GROUPS: NavGroup[] = [
   {
-    label: '01 · Orientation & Dates',
+    label: 'Start Here',
     items: [
       {
         id: 'overview',
-        step: 'Step 1',
-        label: 'Overview & Countdown',
-        hint: 'Dual Kumbh brief & timer',
+        step: 'Overview',
+        label: 'Overview',
+        hint: 'Countdown & 2-town guide',
         icon: Compass,
-      },
-      {
-        id: 'calendar',
-        step: 'Step 2',
-        label: 'Snan Calendar',
-        hint: 'Amrit Snan & Parvasnans',
-        icon: CalendarDays,
       },
     ],
   },
   {
-    label: '02 · Grounds & Stays',
+    label: '4 Core Services',
     items: [
       {
+        id: 'calendar',
+        step: 'Service 1',
+        label: 'Bath Dates',
+        hint: 'Royal & calm 2027 dates',
+        icon: CalendarDays,
+      },
+      {
         id: 'atlas',
-        step: 'Step 3',
-        label: 'Atlas & Akhadas',
-        hint: 'Ghats, rail & Park-and-Ride',
+        step: 'Service 2',
+        label: 'Map & Routes',
+        hint: 'Ghats, parking & trains',
         icon: MapIcon,
       },
       {
         id: 'stay',
-        step: 'Step 4',
-        label: 'Zones & Stays',
-        hint: '7 zones & tariff checks',
+        step: 'Service 3',
+        label: 'Where to Stay',
+        hint: 'Zones, walk time & prices',
         icon: BedDouble,
       },
-    ],
-  },
-  {
-    label: '03 · Execution & Safety',
-    items: [
       {
         id: 'tools',
-        step: 'Step 5',
-        label: 'Planning Studio',
-        hint: 'Budget, itinerary & I-Card',
+        step: 'Service 4',
+        label: 'Budget & Plan',
+        hint: 'Cost, itinerary & ID card',
         icon: SlidersHorizontal,
-      },
-      {
-        id: 'safety',
-        step: 'Step 6',
-        label: 'Pujas, Safety & Guide',
-        hint: 'Pitfalls, pujas & phrases',
-        icon: ShieldCheck,
       },
     ],
   },
@@ -139,7 +126,7 @@ export function SidebarNav({
                 Nashik Kumbh 2027
               </div>
               <div className="text-[10px] uppercase tracking-[0.13em] text-[#57534E]">
-                Pilgrim Almanac
+                Trip Planner
               </div>
             </div>
           </button>
@@ -154,7 +141,6 @@ export function SidebarNav({
           </button>
         </div>
 
-        {/* Landing Page Return Pill */}
         <button
           type="button"
           onClick={() => {
@@ -163,13 +149,13 @@ export function SidebarNav({
           }}
           className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg glass-panel-soft hover:bg-white text-xs font-semibold text-[#44403C] hover:text-[#1C1917] transition-colors"
         >
-          <Home className="w-3.5 h-3.5 text-[#9A3412]" />
-          <span>Back to Landing Page</span>
+          <Home className="w-3.5 h-3.5 text-[#9A3412]" aria-hidden="true" />
+          <span>Home Page</span>
         </button>
 
-        <nav className="space-y-4" aria-label="Order of Operations Navigation">
+        <nav className="space-y-5" aria-label="Services Navigation">
           {NAV_GROUPS.map((group) => (
-            <div key={group.label} className="space-y-1">
+            <div key={group.label} className="space-y-1.5">
               <div className="px-2.5 text-[10px] font-bold uppercase tracking-[0.14em] text-[#57534E]">
                 {group.label}
               </div>
@@ -183,7 +169,7 @@ export function SidebarNav({
                       type="button"
                       onClick={() => handlePick(item.id)}
                       aria-current={active ? 'page' : undefined}
-                      className={`w-full flex items-center gap-3 px-2.5 py-2.5 rounded-lg text-left transition-all ${
+                      className={`w-full flex items-center gap-3 px-2.5 py-2.5 rounded-xl text-left transition-all ${
                         active
                           ? 'bg-[#1C1917] text-white shadow-sm'
                           : 'text-[#44403C] hover:bg-white/75 hover:text-[#1C1917]'
@@ -218,11 +204,11 @@ export function SidebarNav({
 
       <div className="glass-panel-soft rounded-xl p-3.5 space-y-2 text-xs">
         <div className="flex items-center justify-between font-semibold text-[#14535C]">
-          <span>Parva Active</span>
+          <span>Free Entry</span>
           <span className="tabular-nums text-[#9A3412]">SOS: 112</span>
         </div>
         <p className="text-[11px] text-[#57534E] leading-snug">
-          Ghat entry &amp; bathing are 100% free. Zero VIP bathing passes exist.
+          No paid VIP bathing passes exist.
         </p>
         <a
           href="https://simhasthamahakumbh.maharashtra.gov.in/"
@@ -230,7 +216,7 @@ export function SidebarNav({
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#14535C] hover:underline"
         >
-          Official NTKMA Portal <ExternalLink className="w-3 h-3" />
+          Official Govt Portal <ExternalLink className="w-3 h-3" aria-hidden="true" />
         </a>
       </div>
     </div>
