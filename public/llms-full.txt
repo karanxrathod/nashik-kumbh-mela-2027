@@ -1,0 +1,49 @@
+# Nashik Kumbh Mela 2027 — Complete Reference Knowledge Base (/llms-full.txt)
+
+## Overview
+The Nashik–Trimbakeshwar Simhastha Kumbh Mela occurs once every 12 years when Jupiter (Brihaspati) enters Leo (Simha Rashi). The 2026–2028 cycle opens with Dhwajarohan on 31 October 2026 and closes on 24 July 2028. Core bathing occurs during the monsoon months of August and September 2027 across two separate hubs 28–30 km apart: Ramtirth (Ramkund) in Nashik and Kushavarta Tirth in Trimbakeshwar.
+
+## Official Portal
+All live government circulars, traffic diversions, and GRs are published by the Nashik–Trimbakeshwar Kumbh Mela Authority (NTKMA) at: https://simhasthamahakumbh.maharashtra.gov.in/
+
+## Complete 13 Recognized Akhadas (Akhil Bharatiya Akhada Parishad)
+### Shaiva Akhadas (Bath at Kushavarta Tirth, Trimbakeshwar)
+1. Shri Panchadashnam Juna Akhada (largest Naga Sadhu order)
+2. Shri Panchayati Niranjani Akhada
+3. Shri Panchayati Mahanirvani Akhada
+4. Shri Panchayati Atal Akhada
+5. Shri Panchayati Avahan Akhada
+6. Shri Panchayati Anand Akhada
+7. Shri Panchagni Akhada
+
+### Vaishnava / Bairagi Ani Akhadas (Bath at Ramtirth / Ramkund, Nashik)
+8. Shri Digambar Ani Akhada
+9. Shri Nirvani Ani Akhada
+10. Shri Nirmohi Ani Akhada
+
+### Udasin & Nirmal Sampradayas (Bath at Kushavarta Tirth, Trimbakeshwar)
+11. Shri Panchayati Bada Udasin Akhada
+12. Shri Panchayati Naya Udasin Akhada
+13. Shri Nirmal Panchayati Akhada
+
+## Official Godavari Ghat Sequence
+Anandvalli Ghat (1 & 2 Left, Right) -> Ramtirth / Ramkund -> Gandhi Talao Ghat (Left & Right) -> June Bhaji Patangan -> Rokdoba Maidan -> Mhasoba Patangan -> Gauri Patangan -> Talkuteshwar Ghat (Upstream & Downstream) -> Lakshminarayan Ghat -> Kapila Sangam -> Takli Sangam -> Nandur Dasak -> Dasak Ghat (plus Kushavarta Tirth in Trimbakeshwar).
+
+## Sample Tested Itineraries
+- **2N/3D Essential Weekend:** Day 1 arrive afternoon + evening Godavari Aarti at Ramkund; Day 2 dawn snan + Kalaram/Panchavati/Sadhugram; Day 3 early Trimbakeshwar Kushavarta & Jyotirlinga darshan + departure.
+- **3N/4D Nashik + Trimbak + Shirdi:** Adds Day 3 evening drive (~90 km, 2–2.5 hrs) to Shirdi and Day 4 morning Sai Baba darshan.
+- **4N/5D Dual-Site Immersion:** Designed for both 11 Sep (Nashik Vaishnava Snan) and 12 Sep (Trimbak Shaiva Snan) with senior recovery buffers.
+
+## Trimbakeshwar Hereditary Pujas (Tamrapatradhari Purohits)
+- Narayan Nagbali Puja (3 days, Pitru Dosh)
+- Tripindi Shraddha (2–3 hrs, 3-generation ancestral tarpan)
+- Kaal Sarp Dosh Shanti (2–3 hrs)
+- Maha Mrityunjaya Jaap & Rudrabhishek
+*Note: Schedule pujas on non-Amrit Snan dates.*
+
+## Interactive Tools Available on `/planner`
+- **Budget Estimator:** Multi-city origin travel + peak/off-peak stay surge + food + local transit in INR/USD/GBP/EUR.
+- **Itinerary Builder:** Exportable 2N/3D, 3N/4D, and 4N/5D templates with senior buffers.
+- **Reach & Park-and-Ride Calculator:** Rail, Ozar Airport, Mumbai/Pune transfers & outer parking lots.
+- **Monsoon Checklist:** Waterproof ponchos, non-slip sandals, power bank, zip pouches, regular meds.
+- **Printable Safety I-Card:** Client-side SVG download & print tag with blood group, guardian phone & fixed family meeting landmark.
