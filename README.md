@@ -22,9 +22,11 @@ npm run build    # TypeScript strict check + Vite production bundle
 - **GitHub Repository:** `https://github.com/karanxrathod/nashik-kumbh-mela-2027`
 
 ### Attaching a Custom Domain & Auto-Deploy on Cloudflare
-1. In **Cloudflare Dashboard → Compute (Workers) → `nashik-kumbh-mela-2027` → Settings → Domains & Routes**, attach your custom domain (or use Cloudflare DNS).
-2. To enable automatic GitHub CI/CD builds on push to `main`, connect `karanxrathod/nashik-kumbh-mela-2027` under **Settings → Builds** (`Build command`: `npm run build`, `Deploy command`: `npx cf deploy` or `npx wrangler deploy --assets=./dist`).
-3. After attaching a custom domain, update the canonical URL inside `index.html` and `public/sitemap.xml`.
+1. In **Cloudflare Dashboard → Compute (Workers) → Create → Import a repository**, connect `karanxrathod/nashik-kumbh-mela-2027` (`wrangler.jsonc` is pre-configured for Workers Static Assets SPA routing).
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+2. Or deploy once directly from your terminal: `npx wrangler login && npx wrangler deploy`.
+3. Under **Settings → Domains & Routes**, attach your custom domain, then update the canonical URL inside `index.html` and `public/sitemap.xml`.
 
 ## Deploying to Vercel (Alternative)
 Import the GitHub repo in Vercel with Framework Preset **Vite** — `vercel.json` is pre-configured with security headers and SPA rewrites.
