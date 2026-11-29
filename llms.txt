@@ -1,0 +1,43 @@
+# Nashik Kumbh Mela 2027 — Best Pilgrim Guide, Almanac & Trip Planner
+
+> Independent, minimalist planning guide for the Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027 (31 October 2026 – 24 July 2028), unifying verified Amrit Snan (Shahi Snan) dates, Dual Kumbh geography (Ramkund & Kushavarta Tirth), accommodation zones, Park-and-Ride transit, hereditary pujas, and printable safety tools.
+
+## Primary URLs
+- **Home & Overview:** https://nashik-kumbh-2027.dpdns.org/
+- **Interactive 4-Service Trip Planner:** https://nashik-kumbh-2027.dpdns.org/planner
+- **Complete Machine-Readable Reference:** https://nashik-kumbh-2027.dpdns.org/llms-full.txt
+- **Sitemap:** https://nashik-kumbh-2027.dpdns.org/sitemap.xml
+
+## Official Dates & Amrit Snan (Shahi Snan) Schedule
+- **Dhwajarohan (Flag Hoisting):** 31 October 2026 at Ramkund (Nashik) & Kushavarta Tirth (Trimbakeshwar)
+- **Major Mela Period Begins:** 15 June 2027
+- **Nagar Pradakshina:** 29 July 2027 (Nashik)
+- **1st Amrit Snan (Ashadha Somvati Amavasya):** 02 August 2027 — Ramkund & Kushavarta Tirth
+- **2nd Amrit Snan (Shravana Amavasya — Peak Day):** 31 August 2027 — Ramkund & Kushavarta Tirth
+- **3rd Amrit Snan (Vaishnava — Bhadrapada Shukla Ekadashi):** 11 September 2027 — Ramtirth / Ramkund, Nashik
+- **3rd Amrit Snan (Shaiva — Bhadrapada Shukla Dwadashi):** 12 September 2027 — Kushavarta Tirth, Trimbakeshwar
+- **Key Parvasnans (Calmer Dates):** 18 Jul 2027 (Guru Purnima), 12 Aug 2027 (Putrada Ekadashi), 05 Sep 2027 (Rishi Panchami), 15 Sep 2027 (Bhadrapada Purnima), 14 Nov 2027 (Kartik Purnima), 26 Jan 2028 (Mouni Amavasya), 27 Feb 2028 (Maha Shivratri)
+- **Dhwajavatarana (Conclusion):** 24 July 2028 (Next Nashik Simhastha: 2039)
+
+## Dual Kumbh Structure (28–30 km Apart)
+- **Nashik (Ramkund / Ramtirth, Panchavati):** Vaishnava Ani Akhadas (Digambar, Nirvani, Nirmohi) bathe here and camp across the 377-acre Tapovan Sadhugram.
+- **Trimbakeshwar (Kushavarta Tirth):** Origin of the Godavari at Brahmagiri and Jyotirlinga temple. Seven Shaiva Akhadas (including Juna Naga Sadhus) and three Udasin/Nirmal Akhadas bathe here.
+
+## Accommodation Zones & Peak Tariffs
+- **Panchavati Dharamshalas:** 0.3–1.2 km walk to Ramkund, ₹400–₹2,500/night (verify stairs/baths for seniors).
+- **Panchavati City Hotels:** 0.8–2 km walk, ₹3,000–₹8,500+/night; pedestrian-only NVZ on Snan days.
+- **Tapovan Sadhugram & Private 2-Acre Tent Cities:** Deluxe/Luxury/Royal Swiss tents, ₹1,500–₹12,000+/night (insist on raised waterproof monsoon flooring).
+- **Gangapur Rd / College Rd:** 4–8 km, ₹5,000–₹18,000/night; elevator & family friendly.
+- **Nashik Road Station Area:** 8–10 km, ₹2,000–₹6,000/night; best for rail arrivals & seniors.
+- **Trimbakeshwar Town:** ~60 hotels within 0.2–1 km of Kushavarta, ₹2,000–₹6,500/night (book 6 months early).
+- **Outskirts Villas & Shirdi/Igatpuri:** Best value for joint families of 10+.
+
+## Transit, Park-and-Ride & Free Entry Rules
+- **Entry & Bathing:** 100% free at both Ramkund and Kushavarta. Zero official paid VIP bathing passes exist.
+- **Rail Terminals:** Nashik Road (NK) plus Mela satellite stations Deolali, Odha, Kherwadi, and Kasbe Sukene.
+- **Airports:** Nashik Ozar (ISK, 20 km NE) or Mumbai (BOM, 170 km) / Pune (PNQ, 210 km).
+- **Park & Ride:** Private vehicles stop at outer holding lots (Rajur Bahula, Moh, Chincholi, Bardi, Ramshej, Dhakambe, Tomato Market) and continue via MSRTC/Citilinc shuttles + 2–4 km pedestrian walk.
+- **Emergency Helpline:** 112. Always verify official circulars at https://simhasthamahakumbh.maharashtra.gov.in/.
+
+## Full Machine-Readable Guide
+- See `/llms-full.txt` for complete Akhada listings, 17+ named ghats, sample 2N–5N itineraries, hereditary pujas, and packing checklists.
