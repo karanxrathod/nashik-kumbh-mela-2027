@@ -3,10 +3,10 @@
 > Independent, minimalist planning guide for the Nashik–Trimbakeshwar Simhastha Kumbh Mela 2027 (31 October 2026 – 24 July 2028), unifying verified Amrit Snan (Shahi Snan) dates, Dual Kumbh geography (Ramkund & Kushavarta Tirth), accommodation zones, Park-and-Ride transit, hereditary pujas, and printable safety tools.
 
 ## Primary URLs
-- **Home & Overview:** https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/
-- **Interactive 4-Service Trip Planner:** https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/planner
-- **Complete Machine-Readable Reference:** https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/llms-full.txt
-- **Sitemap:** https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/sitemap.xml
+- **Home & Overview:** https://nashik-kumbh-2027.dpdns.org/
+- **Interactive 4-Service Trip Planner:** https://nashik-kumbh-2027.dpdns.org/planner
+- **Complete Machine-Readable Reference:** https://nashik-kumbh-2027.dpdns.org/llms-full.txt
+- **Sitemap:** https://nashik-kumbh-2027.dpdns.org/sitemap.xml
 
 ## Official Dates & Amrit Snan (Shahi Snan) Schedule
 - **Dhwajarohan (Flag Hoisting):** 31 October 2026 at Ramkund (Nashik) & Kushavarta Tirth (Trimbakeshwar)

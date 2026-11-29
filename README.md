@@ -18,15 +18,16 @@ npm run build    # TypeScript strict check + Vite production bundle
 ```
 
 ## Live Deployment (Cloudflare Workers)
-- **Live URL:** `https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/`
+- **Primary Custom Domain:** `https://nashik-kumbh-2027.dpdns.org/`
+- **Workers.dev URL:** `https://nashik-kumbh-mela-2027.karankailashrathod9765.workers.dev/`
 - **GitHub Repository:** `https://github.com/karanxrathod/nashik-kumbh-mela-2027`
 
 ### Attaching a Custom Domain & Auto-Deploy on Cloudflare
-1. In **Cloudflare Dashboard → Compute (Workers) → Create → Import a repository**, connect `karanxrathod/nashik-kumbh-mela-2027` (`wrangler.jsonc` is pre-configured for Workers Static Assets SPA routing).
+1. In **Cloudflare Dashboard → Compute (Workers) → Create → Import a repository**, connect `karanxrathod/nashik-kumbh-mela-2027` (`wrangler.jsonc` is pre-configured for Workers Static Assets SPA routing, observability, and custom domain bindings).
    - **Build command:** `npm run build`
    - **Deploy command:** `npx wrangler deploy`
 2. Or deploy once directly from your terminal: `npx wrangler login && npx wrangler deploy`.
-3. Under **Settings → Domains & Routes**, attach your custom domain, then update the canonical URL inside `index.html` and `public/sitemap.xml`.
+3. Under **Settings → Domains & Routes**, `nashik-kumbh-2027.dpdns.org` and `www.nashik-kumbh-2027.dpdns.org` are pre-bound via Cloudflare Custom Domains.
 
 ## Deploying to Vercel (Alternative)
 Import the GitHub repo in Vercel with Framework Preset **Vite** — `vercel.json` is pre-configured with security headers and SPA rewrites.
